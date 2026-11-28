@@ -6,6 +6,8 @@ Nhóm dùng Python và Jupyter để tái lập các ví dụ số, theo dõi t�
 
 ## Các ví dụ
 
+Có thể xem kết quả đã lưu ngay trên GitHub hoặc chạy lại notebook theo hướng dẫn bên dưới.
+
 | Ví dụ | Nội dung | Tài liệu |
 |---|---|---|
 | **4.1** | Theo dấu Thuật toán 1 trên hình hộp hai chiều | [Notebook](vi-du-4-1/vi-du-4-1.ipynb) · [Ghi chú từng bước](vi-du-4-1/ghi-chu.md) |
