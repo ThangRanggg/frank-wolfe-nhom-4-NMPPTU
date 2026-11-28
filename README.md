@@ -23,12 +23,6 @@ Nhóm dùng Python và Jupyter để tái lập các ví dụ số, theo dõi t�
 | 500 | 36 | 12 |
 | 1000 | 36 | 13 |
 
-### Hình động vòng đầu ở n = 2
-
-![Vòng lặp đầu của ba phương pháp](vi-du-4-2/vong-dau.gif)
-
-[Mở GIF riêng](vi-du-4-2/vong-dau.gif)
-
 ## Cách chạy
 
 1. Clone repo bằng tài khoản đã được cấp quyền, rồi vào thư mục dự án.
