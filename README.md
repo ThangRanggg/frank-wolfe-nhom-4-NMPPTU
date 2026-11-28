@@ -21,9 +21,3 @@ So sánh Thuật toán 1, Konnov minh họa và Extragradient tại bốn kích 
 | 200 | 32 | 12 |
 | 500 | 36 | 12 |
 | 1000 | 36 | 13 |
-
-### Hình động vòng đầu ở n = 2
-
-![Vòng lặp đầu của ba phương pháp](vi-du-4-2/vong-dau.gif)
-
-[Mở GIF riêng](vi-du-4-2/vong-dau.gif)
