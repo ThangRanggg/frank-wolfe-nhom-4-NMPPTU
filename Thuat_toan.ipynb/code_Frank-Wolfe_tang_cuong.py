@@ -1,50 +1,35 @@
 import numpy as np
 from numpy.linalg import norm
 
-# ---------------- Thuật toán 2: Thêm Truy đuổi hướng ----------------
-def max_step(u, p, lo, hi):
-    """
-    Tính bước nhảy tối đa theta_bar sao cho u + theta * p vẫn thuộc hình hộp [lo, hi].
-    theta_bar = sup{theta >= 0 : u + theta * p thuộc [lo, hi]}
-    """
-    # Tránh cảnh báo chia cho 0 hoặc vô cùng khi p = 0
-    with np.errstate(divide="ignore", invalid="ignore"):
-        t = np.where(p > 0, (hi - u) / p,
-                     np.where(p < 0, (lo - u) / p, np.inf))
-    return max(t.min(), 0.0)
+# ----------- FRANK-WOLFE TĂNG CƯỜNG -----------
 
-def direction_pursuit(u, field, z, lo, hi, K, delta):
+def direction_pursuit_generic(u, field, z_init, lmo, K, delta):
     """
-    Vòng lặp trong (Inner loop): Tổng hợp Delta xấp xỉ hướng -G(u) 
-    bằng tổ hợp các đỉnh của hình hộp để khắc phục hiện tượng zíc-zắc.
+    Vòng lặp trong: Truy đuổi hướng tổng quát sử dụng LMO của tập C.
     """
-    target = -field                        # Mục tiêu là hướng ngược lại của trường vector -G(u)
-    align = lambda D: (target @ D) / (norm(field) * norm(D)) # Hàm đo chỉ số thẳng hàng (góc cosin)
+    target = -field
+    align = lambda D: (target @ D) / (norm(field) * norm(D))
     
-    Delta = np.zeros_like(u)               # Hướng cải tiến được tổng hợp
-    r = target.copy()                      # Phần dư r_m = -G(u) - Delta_m
-    m = 0                                  # Đếm số bước lặp vòng trong
+    Delta = np.zeros_like(u)
+    r = target.copy()
+    m = 0
     
     while m < K:
-        # Bước m = 0: chọn đỉnh z ban đầu; m > 0: chọn đỉnh v tối ưu theo phần dư r
-        v = z if m == 0 else np.where(r > 0, hi, lo)
+        # Chọn hướng nguyên tử c_m thông qua LMO với trường phần dư -r
+        v = z_init if m == 0 else lmo(-r)
         
         if m == 0:
             c = v - u
         else:
-            # Chọn hướng c1 hoặc c2 tùy theo hướng nào thẳng hàng hơn với r
-            c1, c2 = v - u, -Delta / norm(Delta)
+            c1 = v - u
+            c2 = -Delta / norm(Delta) if norm(Delta) > 0 else c1
             c = c1 if r @ c1 >= r @ c2 else c2
             
         cc, rc = c @ c, r @ c
-        # Dừng vòng lặp nếu hướng c quá nhỏ hoặc r vuông góc với c
         if cc < 1e-30 or rc <= 1e-15:
             break
             
-        # Cập nhật Delta_{m+1} bằng phép chiếu vuông góc
         new = Delta + (rc / cc) * c
-        
-        # Dừng sớm nếu chỉ số thẳng hàng cải thiện không đáng kể (nhỏ hơn delta)
         if m >= 1 and align(new) - align(Delta) < delta:
             break
             
@@ -52,57 +37,48 @@ def direction_pursuit(u, field, z, lo, hi, K, delta):
         
     return Delta, m
 
-def boost_step(u, G, lo, hi, L, gamma=1.0, K=5, tau=0.9, delta=1e-3):
+
+def boost_step_generic(u, G, L, lmo, proj, gamma=1.0, K=5, tau=0.9, delta=1e-3):
     """
-    Thực hiện 1 bước lặp cải tiến (Boost step) có tích hợp Truy đuổi hướng.
+    1 bước lặp Boosted (Direction Pursuit) tổng quát trên tập C bất kỳ.
     """
-    # 1. Tính giá trị trường vectơ tại u
     field = G(u)
     
-    # 2. Tìm đỉnh z cơ bản của Frank-Wolfe
-    z = np.where(field >= 0, lo, hi)
+    # 1. Tìm điểm cực biên cơ bản thông qua LMO
+    z = lmo(field)
     p = z - u
     
-    # 3. Tính khoảng bù Frank-Wolfe gap
     gap = field @ (-p)
-    if gap == 0:
-        return u.copy(), {"gap": gap, "stop": "gap = 0"}
+    if gap <= 0:
+        return u.copy(), {"gap": gap, "stop": "gap <= 0"}
     
-    # 4. Tính chỉ số thẳng hàng rho
+    # 2. Kiểm tra chỉ số thẳng hàng rho để kích hoạt Direction Pursuit
     rho = gap / (norm(field) * norm(p))
     m = 0
     
-    # 5. Nếu rho < tau (xảy ra hiện tượng zíc-zắc), kích hoạt thuật toán Truy đuổi hướng
     if rho < tau:
-        Delta, m = direction_pursuit(u, field, z, lo, hi, K, delta)
-        # Nếu tổng hợp được hướng Delta tốt, cập nhật lại p và gap
+        Delta, m = direction_pursuit_generic(u, field, z, lmo, K, delta)
         if norm(Delta) > 0 and field @ (-Delta) > 0:
             p = Delta
             gap = field @ (-p)
             
-    # 6. Tính bước nhảy theta tối đa khả thi trong hình hộp
-    theta = min(max_step(u, p, lo, hi), gap / (2 * L * (p @ p)))
-    
-    # 7. Tính điểm v = u + theta * p
+    # 3. Tính theta (độ dài bước di chuyển hướng p)
+    theta = min(1.0, gap / (2 * L * (p @ p)))
     v = u + theta * p
-    g = G(v)
     
+    g = G(v)
     if np.all(g == 0):
         return v, {"gap": gap, "v": v, "stop": "G(v) = 0"}
     
-    # 8. Tính kích thước bước di chuyển delta_k
+    # 4. Cập nhật u_next và chiếu về tập C bằng toán tử Proj
     delta_k = (g @ (u - v)) / (g @ g)
+    u_next = proj(u - gamma * delta_k * g)
     
-    # 9. Cập nhật u_next và chiếu về hình hộp [lo, hi]
-    u_next = np.clip(u - gamma * delta_k * g, lo, hi)
-    
-    return u_next, dict(z=z, p=p, gap=gap, theta=theta, v=v,
-                        delta=delta_k, rho=rho, m=m)
+    return u_next, dict(z=z, p=p, gap=gap, theta=theta, v=v, delta=delta_k, rho=rho, m=m)
+
 
 def run(step, start, solution, tol, max_steps):
-    """
-    Hàm thực thi vòng lặp tương tự như Thuật toán 1.
-    """
+    """Vòng lặp thực thi thuật toán."""
     path = [start.copy()]
     for _ in range(max_steps):
         if norm(path[-1] - solution) <= tol:
