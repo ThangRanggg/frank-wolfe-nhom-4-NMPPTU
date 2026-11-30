@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from numpy.linalg import norm
 
-# ---------------- Thuật toán 1 (code gốc của bạn) ----------------
+# ---------------- Thuật toán 1 ----------------
 def fw_step(u, G, lo, hi, L, gamma=1.0):
     field = G(u)
     z = np.where(field >= 0, lo, hi)
