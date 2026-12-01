@@ -46,14 +46,6 @@ Các notebook có sẵn kết quả để xem trên GitHub. Chạy lại để t
 
 Notebook tìm `lib/` từ thư mục làm việc hiện tại hoặc thư mục cha. Mở cả thư mục repo trong VS Code và chọn đúng môi trường **Python/Anaconda** đã cài requirements. Không cần chép lại hàm thuật toán vào từng notebook.
 
-Để chạy cả hai notebook và lưu lại bảng, đồ thị, GIF bằng đúng Python đang chọn:
-
-```bash
-python scripts/run_notebooks.py
-```
-
-Có thể chạy riêng: `python scripts/run_notebooks.py vi-du-4-2/vi-du-4-2.ipynb`.
-
 ## Thư viện dùng chung
 
 Các ví dụ gọi `from lib import alg1, alg2, konnov, extragradient, Box`. Giao diện của mỗi thuật toán là:
@@ -74,14 +66,6 @@ u_new, info = alg1.step(u, G, U, L, gamma=1.0)
 | `Simplex`, `yan31`, `yan32` | Còn là khung `NotImplementedError`, chưa dùng trong hai ví dụ này |
 
 Ví dụ 4.1 đạt ngưỡng $10^{-9}$ sau 256 bước với Thuật toán 1 và 198 bước với Thuật toán 2 (`K=5`, `tau=0.9`, `delta=1e-3`). Đối chiếu Ví dụ 4.2 giữ nguyên số vòng: Thuật toán 1 là 22/22/23/24, Extragradient là 108/112/116/119 tương ứng `n=100/200/500/1000`. Thời gian gồm vòng giải và ghi lịch sử, phụ thuộc máy và khác cách triển khai MATLAB trong bài báo.
-
-Kiểm tra các kết quả tham chiếu, hình học của Box và điều kiện dừng:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-`code_Frank-Wolfe.py` là mã tham khảo trước khi tách thư viện; hai notebook hiện dùng `lib/` làm nguồn cài đặt thuật toán.
 
 ## Cách đóng góp
 

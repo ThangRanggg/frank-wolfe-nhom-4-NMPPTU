@@ -3,5 +3,3 @@ numpy
 pillow
 ipykernel
 ipython
-nbformat
-nbclient
