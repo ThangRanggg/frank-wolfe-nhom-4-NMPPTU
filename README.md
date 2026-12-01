@@ -10,7 +10,7 @@ Có thể xem kết quả đã lưu ngay trên GitHub hoặc chạy lại notebo
 
 | Ví dụ | Nội dung | Tài liệu |
 |---|---|---|
-| **4.1** | Theo dấu Thuật toán 1 trên hình hộp hai chiều | [Notebook](vi-du-4-1/vi-du-4-1.ipynb) · [Ghi chú từng bước](vi-du-4-1/ghi-chu.md) |
+| **4.1** | Theo dấu Thuật toán 1; so sánh bổ sung với Thuật toán 2 trên hình hộp hai chiều | [Notebook](vi-du-4-1/vi-du-4-1.ipynb) · [Ghi chú Thuật toán 1](vi-du-4-1/ghi-chu.md) · [Ghi chú Thuật toán 2](vi-du-4-1/ghi-chu-thuat-toan-2.md) |
 | **4.2** | So sánh Thuật toán 1, Konnov và Extragradient với Bảng 1 | [Notebook](vi-du-4-2/vi-du-4-2.ipynb) · [GIF vòng đầu ở hai chiều](vi-du-4-2/vong-dau.gif) |
 
 ## Kết quả tái lập Ví dụ 4.2
@@ -37,12 +37,51 @@ Có thể xem kết quả đã lưu ngay trên GitHub hoặc chạy lại notebo
 2. Cài các thư viện vào môi trường Python dùng để chạy notebook.
 
    ```bash
-   python -m pip install numpy matplotlib pillow ipykernel
+   python -m pip install -r requirements.txt
    ```
 
 3. Mở thư mục dự án trong VS Code có extension **Python** và **Jupyter**. Mở notebook từ bảng trên, chọn **Select Kernel**, chọn môi trường vừa cài thư viện rồi bấm **Run All**.
 
 Các notebook có sẵn kết quả để xem trên GitHub. Chạy lại để thử tham số hoặc đo thời gian trên máy của bạn.
+
+Notebook tìm `lib/` từ thư mục làm việc hiện tại hoặc thư mục cha. Mở cả thư mục repo trong VS Code và chọn đúng môi trường **Python/Anaconda** đã cài requirements. Không cần chép lại hàm thuật toán vào từng notebook.
+
+Để chạy cả hai notebook và lưu lại bảng, đồ thị, GIF bằng đúng Python đang chọn:
+
+```bash
+python scripts/run_notebooks.py
+```
+
+Có thể chạy riêng: `python scripts/run_notebooks.py vi-du-4-2/vi-du-4-2.ipynb`.
+
+## Thư viện dùng chung
+
+Các ví dụ gọi `from lib import alg1, alg2, konnov, extragradient, Box`. Giao diện của mỗi thuật toán là:
+
+```python
+u_new, info = alg1.step(u, G, U, L, gamma=1.0)
+```
+
+`U` cung cấp `lmo(g)`, `project(x)` và `max_step(u, p)`. `Box` hỗ trợ cận dạng số hoặc vectơ; `max_step` tính theo hướng thực tế, kể cả hướng tăng cường có cỡ bước biên khác 1. Ví dụ 4.1 dùng `Box(-1, 1)`, Ví dụ 4.2 dùng `Box(0, upper)`.
+
+`lib.runner.run` dùng nghiệm tham chiếu để đo sai số, lưu cả điểm đầu lẫn điểm cập nhật cuối và phân biệt `converged`, `max_iterations`, `stagnated`, `algorithm_stop`. Bộ chạy này dành cho thực nghiệm biết nghiệm; khi chưa biết nghiệm cần chọn tiêu chuẩn chứng nhận riêng, chẳng hạn FW gap.
+
+| Thành phần | Trạng thái |
+|---|---|
+| `alg1`, `alg2`, `Box` | Dùng trong notebook 4.1; `alg1` và `Box` cũng dùng trong 4.2 |
+| `extragradient` | Dùng bước `alpha=0.18` trong Ví dụ 4.2 |
+| `konnov` | Bản minh họa với tìm bước lùi, giữ kết quả 33/32/36/36 vòng của notebook cũ |
+| `Simplex`, `yan31`, `yan32` | Còn là khung `NotImplementedError`, chưa dùng trong hai ví dụ này |
+
+Ví dụ 4.1 đạt ngưỡng $10^{-9}$ sau 256 bước với Thuật toán 1 và 198 bước với Thuật toán 2 (`K=5`, `tau=0.9`, `delta=1e-3`). Đối chiếu Ví dụ 4.2 giữ nguyên số vòng: Thuật toán 1 là 22/22/23/24, Extragradient là 108/112/116/119 tương ứng `n=100/200/500/1000`. Thời gian gồm vòng giải và ghi lịch sử, phụ thuộc máy và khác cách triển khai MATLAB trong bài báo.
+
+Kiểm tra các kết quả tham chiếu, hình học của Box và điều kiện dừng:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+`code_Frank-Wolfe.py` là mã tham khảo trước khi tách thư viện; hai notebook hiện dùng `lib/` làm nguồn cài đặt thuật toán.
 
 ## Cách đóng góp
 

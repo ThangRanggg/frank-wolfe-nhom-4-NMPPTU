@@ -17,4 +17,9 @@ def step(u, G, U, L=None, *, state=None,
     Trả về (u_moi, info). info chứa: y;
     info["stop"] nếu dừng sớm; info["state"] nếu thuật toán dùng state.
     """
-    raise NotImplementedError
+    if not np.isfinite(alpha) or alpha <= 0:
+        raise ValueError("alpha phải là số hữu hạn dương.")
+    u = np.asarray(u, dtype=float)
+    y = U.project(u - alpha * G(u))
+    u_new = U.project(u - alpha * G(y))
+    return u_new, {"y": y}

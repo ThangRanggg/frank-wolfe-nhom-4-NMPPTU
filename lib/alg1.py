@@ -20,8 +20,8 @@ def step(u, G, U, L=None, *, state=None, gamma=1.0):
       - delta: tham số hiệu chỉnh <g, u - v> / ||g||^2, với g = G(v)
     Nếu dừng sớm, info có khóa "stop".
     """
-    if L is None:
-        raise ValueError("Thuật toán 1 cần hằng số Lipschitz L.")
+    if L is None or not np.isfinite(L) or L <= 0:
+        raise ValueError("Thuật toán 1 cần hằng số Lipschitz L hữu hạn dương.")
     if not (0.0 < gamma < 2.0):
         raise ValueError(f"gamma phải thuộc (0, 2), nhận được {gamma}.")
 
