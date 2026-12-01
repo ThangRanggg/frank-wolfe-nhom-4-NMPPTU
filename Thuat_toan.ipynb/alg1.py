@@ -1,8 +1,5 @@
 """
 Thuật toán 1: Frank-Wolfe một hướng (chiếu hiệu chỉnh).
-Mục 3.1, T.N. Hai và cộng sự (2026), CNSNS 163, 110854.
-
-Chỉ import numpy; tập U là Box hoặc Simplex từ lib.sets (không cần import ở đây).
 """
 import numpy as np
 
