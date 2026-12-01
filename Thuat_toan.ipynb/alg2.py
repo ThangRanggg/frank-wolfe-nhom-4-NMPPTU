@@ -1,10 +1,8 @@
 """
 Thuật toán 2: Frank-Wolfe tăng cường hướng (Truy đuổi hướng).
-Mục 3.2, T.N. Hai và cộng sự (2026), CNSNS 163, 110854.
 
 Khác Thuật toán 1 (alg1): khi hướng Frank-Wolfe thẳng hàng kém với -G(u)
 (rho < tau), chạy tối đa K vòng lặp trong để tổng hợp hướng tốt hơn.
-Chỉ import numpy; tập U là Box hoặc Simplex từ lib.sets (không cần import ở đây).
 """
 import numpy as np
 
