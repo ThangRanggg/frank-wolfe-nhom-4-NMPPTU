@@ -55,13 +55,52 @@ class Simplex:
     """Đơn hình co giãn {u >= 0, sum(u) <= r}."""
 
     def __init__(self, r):
-        raise NotImplementedError
+        r = np.asarray(r, dtype=float)
+        if r.ndim != 0 or not np.isfinite(r) or r < 0:
+            raise ValueError("r phải là số thực hữu hạn, không âm.")
+        self.r = float(r)
+
+    def _vector(self, x):
+        x = np.asarray(x, dtype=float)
+        if x.ndim != 1 or x.size == 0 or not np.all(np.isfinite(x)):
+            raise ValueError("Điểm/hướng phải là vectơ hữu hạn một chiều, khác rỗng.")
+        return x
 
     def lmo(self, g):
-        raise NotImplementedError
+        g = self._vector(g)
+        z = np.zeros_like(g)
+        # Đỉnh của U: 0 và r * e_i. min(g) >= 0 thì chọn 0.
+        i = int(np.argmin(g))
+        if g[i] < 0:
+            z[i] = self.r
+        return z
 
     def project(self, x):
-        raise NotImplementedError
+        x = self._vector(x)
+        y = np.maximum(x, 0.0)
+        if y.sum() <= self.r:
+            return y
+        # Ràng buộc tổng hoạt động: chiếu lên {u >= 0, sum(u) = r}.
+        s = np.sort(x)[::-1]
+        excess = np.cumsum(s) - self.r
+        j = np.arange(1, x.size + 1)
+        active = np.nonzero(s * j >= excess)[0]
+        k = active[-1]
+        return np.maximum(x - excess[k] / (k + 1), 0.0)
 
     def max_step(self, u, p):
-        raise NotImplementedError
+        u = self._vector(u)
+        p = np.asarray(p, dtype=float)
+        if p.shape != u.shape or not np.all(np.isfinite(p)):
+            raise ValueError("Hướng phải hữu hạn và cùng kích thước với u.")
+        tol = 32 * np.finfo(float).eps * max(1.0, self.r)
+        if np.any(u < -tol) or u.sum() > self.r + tol * u.size:
+            raise ValueError("Điểm u phải thuộc Simplex.")
+        theta = np.inf
+        negative = p < 0
+        if np.any(negative):  # ràng buộc u_i >= 0
+            theta = np.min(u[negative] / -p[negative])
+        total = p.sum()
+        if total > 0:         # ràng buộc sum(u) <= r
+            theta = min(theta, (self.r - u.sum()) / total)
+        return max(0.0, float(theta))
