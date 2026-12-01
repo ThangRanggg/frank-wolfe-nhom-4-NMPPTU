@@ -1,4 +1,4 @@
-# Ví dụ 4.1 · Thuật toán Frank–Wolfe tăng cường hướng
+# Ví dụ 4.1 · Thuật toán Frank–Wolfe tăng cường hướng 
 
 
 **Tóm tắt** Tại điểm hiện tại $u_k$, thuật toán tìm đỉnh $z_k$ như Thuật toán 1 và đo xem hướng Frank–Wolfe $p_k^{FW}=z_k-u_k$ thẳng hàng đến đâu với $-G(u_k)$. Nếu độ thẳng hàng đủ tốt, nó đi tiếp như Thuật toán 1. Nếu kém, nó chạy vòng lặp trong **Truy đuổi hướng**: cộng dần vài hướng lấy từ các đỉnh của $U$ để dựng một hướng mới bám sát $-G(u_k)$ hơn. Sau đó nó đi một đoạn theo hướng này để thăm dò tại $v_k$, tính $G(v_k)$, hiệu chỉnh từ $u_k$ và chiếu về miền khả thi để được $u_{k+1}$.
