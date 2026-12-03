@@ -24,7 +24,7 @@ except ImportError:                             # dùng như module rời: from 
     from alg2 import _direction_pursuit
 
 
-def step(u, G, U, L=None, *, state=None, gamma=1.0, K=5, tau=0.9, delta=1e-3):
+def step(u, G, U, L=1.0, *, state=None, gamma=1.0, K=5, tau=0.5, delta=0.01):
     """
     Một vòng lặp của Thuật toán 2 cải tiến. Trả về (u_new, info).
 
