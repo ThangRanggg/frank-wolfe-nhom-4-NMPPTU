@@ -1,9 +1,12 @@
-# GitHub: only the concise report and its data/figures.
 *
 !/.gitignore
 !/README.md
 !/Ket_qua.ipynb
+!/Co_che_ket_bien.md
 !/images/
-!/images/*.png
+!/images/ngan_sach.png
+!/images/quy_mo.png
+!/images/ket_bien.png
 !/data/
-!/data/ket_qua_207_bai.csv
+!/data/*.csv
+!/data/protocol.json
