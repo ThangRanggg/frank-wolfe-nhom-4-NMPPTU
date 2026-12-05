@@ -1,0 +1,9 @@
+# GitHub: only the concise report and its data/figures.
+*
+!/.gitignore
+!/README.md
+!/Ket_qua.ipynb
+!/images/
+!/images/*.png
+!/data/
+!/data/ket_qua_207_bai.csv
