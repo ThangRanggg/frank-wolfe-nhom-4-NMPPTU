@@ -19,10 +19,9 @@ Khi không bị cản biên, thuật toán trùng alg2 từng bước.
 import numpy as np
 
 try:                                            # dùng như package: from .alg2 ...
-    from .alg2 import _direction_pursuit
+    from .alg2 import _direction_pursuit,direction_pursuit_scaled
 except ImportError:                             # dùng như module rời: from alg2 ...
-    from alg2 import _direction_pursuit
-
+    from alg2 import _direction_pursuit,direction_pursuit_scaled
 
 def step(u, G, U, L=1.0, *, state=None, gamma=1.0, K=5, tau=0.5, delta=0.01):
     """
@@ -88,3 +87,32 @@ def step(u, G, U, L=1.0, *, state=None, gamma=1.0, K=5, tau=0.5, delta=0.01):
     u_new = U.project(u - gamma * delta_k * g)
     return u_new, dict(z=z, p=p, gap=d_fw, theta=theta, v=v,
                        delta=delta_k, rho=rho, m=m, chosen=chosen)
+
+def scaled_step(u, G, U, L=1.0, gamma=1.0, K=5, tau=0.5, delta=0.01, T=None, **kwargs):
+    field = G(u)
+    z = U.lmo(field)
+    p_fw = z - u
+    d_fw = float(np.dot(-field, p_fw))
+    if d_fw <= 1e-15:
+        return u.copy(), {"stop": True, "gap": d_fw}
+    rho = d_fw / (float(np.linalg.norm(field)) * float(np.linalg.norm(p_fw)))
+    p_b, d_b, m, Lam, boosted = p_fw, d_fw, 0, None, False
+    if rho < tau:
+        Delta, m, Lam_try = direction_pursuit_scaled(u, field, z, U, K=K, delta=delta, T=T)
+        d_try = float(np.dot(-field, Delta))
+        if np.linalg.norm(Delta) > 1e-15 and d_try > 0:
+            p_b, d_b, Lam, boosted = Delta, d_try, Lam_try, True
+
+    # Cận trên bước: theta_bar >= 1/Lambda (vì u + Delta/Lambda thuộc U)
+    tb = U.max_step(u, p_b)
+    if boosted and Lam > 0:
+        tb = max(tb, 1.0 / Lam)
+    ts = d_b / (2.0 * L * float(np.dot(p_b, p_b)))
+    th = min(tb, ts)
+    v = u + th * p_b
+    g = G(v)
+    omega = float(np.dot(g, u - v))
+    delta_c = omega / float(np.dot(g, g))
+    u_next = U.project(u - gamma * delta_c * g)
+    return u_next, {"p": p_b, "gap": d_fw, "v": v, "theta": th, "tb": tb, "omega": omega, "rho": rho,
+                    "m": m, "Lambda": Lam, "boosted": boosted, "stop": False}

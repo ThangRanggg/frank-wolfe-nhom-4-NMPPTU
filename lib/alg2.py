@@ -46,6 +46,58 @@ def _direction_pursuit(u, field, z, U, K, delta):
         Delta, r, m = new, target - new, m + 1
     return Delta, m
 
+def direction_pursuit_scaled(u, G_u, z, U, K=5, delta=0.01, T=None):
+    """
+    Truy đuổi hướng với hệ số đã căn chỉnh:
+        lambda_m = <r_m, c_m> / (T ||c_m||),   T = 2 M_U,  M_U = sup_{x in U} ||x||.
+    - Bước tiến (c = v_m - u):  ||c_m|| <= 2 M_U = T  =>  ||r_m|| giảm ngặt.
+    - Bước co   (c = -Delta/||Delta||): lambda = min{<r,c>/T, <r,c>, ||Delta||}
+      để ||r_m|| vẫn giảm và các hệ số của (v_i - u) không âm.
+    - Lambda = tổng hệ số của các (v_i - u):  u + Delta/Lambda thuộc U
+      => theta_bar(Delta) >= 1/Lambda >= T/(K ||G(u)||).
+    Trả về (Delta, m, Lambda).
+    """
+    if T is None:
+        T = 2.0 * float(U.M_U)
+    norm_Gu = float(np.linalg.norm(G_u))
+    r = -G_u.copy()
+    c0 = z - u
+    n0, rc0 = float(np.linalg.norm(c0)), float(np.dot(r, c0))
+    if n0 <= 1e-15 or rc0 <= 1e-15:
+        return np.zeros_like(u), 0, 0.0
+    lam0 = rc0 / (T * n0)
+    Delta, Lam = lam0 * c0, lam0
+    r = -G_u - Delta
+
+    m = 1
+    while m < K:
+        v_m = U.lmo(-r)
+        c_forward = v_m - u
+        nD = float(np.linalg.norm(Delta))
+        c_shrink = -Delta / nD
+        shrink = float(np.dot(r, c_shrink)) > float(np.dot(r, c_forward))
+        c = c_shrink if shrink else c_forward
+        nc, rc = float(np.linalg.norm(c)), float(np.dot(r, c))
+        if nc <= 1e-15 or rc <= 1e-15:
+            break
+        if shrink:
+            lam = min(rc / T, rc, nD)
+            Lam_next = Lam * (1.0 - lam / nD)
+        else:
+            lam = rc / (T * nc)
+            Lam_next = Lam + lam
+        Delta_next = Delta + lam * c
+        norm_D = float(np.linalg.norm(Delta_next))
+        if norm_D <= 1e-30:
+            break
+        hn = float(np.dot(-G_u, Delta_next)) / (norm_Gu * norm_D)
+        ho = float(np.dot(-G_u, Delta)) / (norm_Gu * nD)
+        if hn - ho < delta:
+            break
+        Delta, Lam = Delta_next, Lam_next
+        r = -G_u - Delta
+        m += 1
+    return Delta, m, Lam
 
 def step(u, G, U, L=None, *, state=None, gamma=1.0, K=5, tau=0.9, delta=1e-3):
     """
